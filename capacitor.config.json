@@ -1,0 +1,8 @@
+{
+  "appId": "com.hanialdaher.kassensturtzklar",
+  "appName": "Kassensturz Klar",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
