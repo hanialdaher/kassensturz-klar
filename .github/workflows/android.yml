@@ -21,6 +21,9 @@ jobs:
       - name: Build web app
         run: bun run build
 
+      - name: Add Android Platform
+        run: bunx cap add android
+
       - name: Sync Capacitor
         run: bunx cap sync android
 
