@@ -35,3 +35,4 @@ use the editor.
 - The stored shape is the zod schema in `src/lib/finance.ts`; backup import validates against it, so change both together and bump `version` on a breaking change. Why: old backups must fail cleanly instead of corrupting data.
 - Sums and other money rules are pure functions in `src/lib/finance.ts`, tested in `src/test/finance.test.ts`; pages only call them. Why: one place for every calculation.
 - Each bottom tab is its own route file; list filters and sorting live in the URL search. Why: tabs stay linkable and survive a reload.
+- The ad-free flag (`isPro`) lives under its own localStorage key in `src/components/finance/pro.tsx`, outside the finance schema. Why: backups and "Alles löschen" must not change the purchase state.

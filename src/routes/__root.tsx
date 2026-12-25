@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { FinanceProvider } from "@/components/finance/store";
 import { BottomNav } from "@/components/finance/shell";
+import { AdBanner, ProProvider } from "@/components/finance/pro";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -134,10 +135,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <FinanceProvider>
-        <Outlet />
-        <BottomNav />
-      </FinanceProvider>
+      <ProProvider>
+        <FinanceProvider>
+          <Outlet />
+          <AdBanner />
+          <BottomNav />
+        </FinanceProvider>
+      </ProProvider>
       <Toaster position="top-center" theme="dark" />
     </QueryClientProvider>
   );

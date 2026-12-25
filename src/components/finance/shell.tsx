@@ -1,14 +1,21 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Download, Heart, ListChecks, MoreVertical, PiggyBank, Scale, Trash2, Upload } from "lucide-react";
-import { toast } from "sonner";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  BadgeCheck,
+  Download,
+  Heart,
+  ListChecks,
+  PiggyBank,
+  RotateCcw,
+  Scale,
+  Settings,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +26,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 import { emptyData, financeSchema } from "@/lib/finance";
+import { useAdsVisible, usePro } from "./pro";
 import { useFinance } from "./store";
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -49,6 +58,8 @@ async function deliverFile(blob: Blob, filename: string) {
 
 function AppMenu() {
   const { data, replace } = useFinance();
+  const { isPro, setPro } = usePro();
+  const [open, setOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -66,6 +77,7 @@ function AppMenu() {
         return;
       }
       replace(parsed.data);
+      setOpen(false);
       toast.success("Backup importiert.");
     } catch {
       toast.error("Die Datei konnte nicht gelesen werden.");
@@ -74,29 +86,82 @@ function AppMenu() {
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label="Menü"
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          aria-label="Einstellungen"
           className="flex size-10 items-center justify-center rounded-full text-muted-foreground outline-hidden active:bg-secondary"
         >
-          <MoreVertical className="size-5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-52">
-          <DropdownMenuItem onSelect={exportBackup} className="py-2.5 text-base">
-            <Download /> Backup exportieren
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => fileInput.current?.click()} className="py-2.5 text-base">
-            <Upload /> Backup importieren
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => setConfirmClear(true)}
-            className="py-2.5 text-base text-destructive focus:text-destructive"
-          >
-            <Trash2 /> Alles löschen
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <Settings className="size-5" />
+        </SheetTrigger>
+        <SheetContent
+          side="bottom"
+          className="mx-auto max-h-[90dvh] max-w-md gap-0 overflow-y-auto rounded-t-2xl border-border px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+        >
+          <SheetHeader className="px-0 text-left">
+            <SheetTitle className="text-xl">Einstellungen</SheetTitle>
+            <SheetDescription className="sr-only">Werbung, Käufe und Backup</SheetDescription>
+          </SheetHeader>
+
+          <section data-testid="pro-card" className="rounded-xl bg-card p-4">
+            {isPro ? (
+              <div className="flex items-center gap-3">
+                <BadgeCheck className="size-6 shrink-0 text-success" />
+                <div className="min-w-0">
+                  <p className="font-semibold">Werbefrei aktiv</p>
+                  <p className="text-sm text-muted-foreground">Es wird keine Werbung mehr angezeigt.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-start gap-3">
+                  <Sparkles className="mt-0.5 size-5 shrink-0 text-warn" />
+                  <div className="min-w-0">
+                    <p className="font-semibold">Werbung entfernen – 4,99 € (einmalig)</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      Einmal zahlen, kein Abo. Das Banner über der Leiste verschwindet dauerhaft.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toast.info("Der Kauf ist in dieser Testversion noch nicht verfügbar.")}
+                  className="mt-3 flex h-11 w-full items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground transition-transform active:scale-[0.98]"
+                >
+                  Werbung entfernen
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => toast.info("Keine früheren Käufe gefunden.")}
+              className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground active:bg-secondary"
+            >
+              <RotateCcw className="size-4" /> Käufe wiederherstellen
+            </button>
+          </section>
+
+          <label className="mt-3 flex items-center gap-3 rounded-xl bg-card p-4">
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">Werbefrei-Vorschau</span>
+              <span className="block text-sm text-muted-foreground">Nur zum Testen: blendet die Werbung aus.</span>
+            </span>
+            <Switch checked={isPro} onCheckedChange={setPro} aria-label="Werbefrei-Vorschau" />
+          </label>
+
+          <h2 className="mt-5 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Daten</h2>
+          <div className="mt-2 rounded-xl bg-card px-2 [&>button]:flex [&>button]:h-12 [&>button]:w-full [&>button]:items-center [&>button]:gap-3 [&>button]:border-b [&>button]:border-border [&>button]:px-2 [&>button]:text-left [&>button]:text-base [&>button:last-child]:border-b-0 [&_svg]:size-4.5 [&_svg]:shrink-0">
+            <button type="button" onClick={exportBackup}>
+              <Download /> Backup exportieren
+            </button>
+            <button type="button" onClick={() => fileInput.current?.click()}>
+              <Upload /> Backup importieren
+            </button>
+            <button type="button" onClick={() => setConfirmClear(true)} className="text-destructive">
+              <Trash2 /> Alles löschen
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <input
         ref={fileInput}
@@ -139,8 +204,14 @@ function AppMenu() {
 
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   const { ready } = useFinance();
+  const ads = useAdsVisible();
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 pb-44 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
+    <main
+      className={cn(
+        "mx-auto min-h-dvh max-w-md px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)]",
+        ads ? "pb-60" : "pb-44",
+      )}
+    >
       <header className="flex items-center justify-between">
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         <AppMenu />

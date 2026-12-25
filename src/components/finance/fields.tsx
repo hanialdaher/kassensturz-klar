@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatEUR, formatNumber, parseAmount } from "@/lib/finance";
+import { useAdsVisible } from "./pro";
 
 const fieldBase =
   "min-w-0 rounded-md bg-transparent px-1.5 py-1 text-base text-foreground outline-hidden transition-colors placeholder:text-ellipsis placeholder:text-muted-foreground/50 focus:bg-secondary";
@@ -147,8 +148,16 @@ export function EmptyRow({ children }: { children: ReactNode }) {
 }
 
 export function Fab({ onClick, label }: { onClick: () => void; label: string }) {
+  const ads = useAdsVisible();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md justify-end px-4">
+    <div
+      className={cn(
+        "pointer-events-none fixed inset-x-0 z-20 mx-auto flex max-w-md justify-end px-4",
+        ads
+          ? "bottom-[calc(8.25rem+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]",
+      )}
+    >
       <button
         type="button"
         onClick={onClick}
