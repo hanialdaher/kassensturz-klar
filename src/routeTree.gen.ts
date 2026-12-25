@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BilanzRouteImport } from './routes/bilanz'
+import { Route as FinanzplanRouteImport } from './routes/finanzplan'
+import { Route as WunschlisteRouteImport } from './routes/wunschliste'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BilanzRoute = BilanzRouteImport.update({
+  id: '/bilanz',
+  path: '/bilanz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanzplanRoute = FinanzplanRouteImport.update({
+  id: '/finanzplan',
+  path: '/finanzplan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WunschlisteRoute = WunschlisteRouteImport.update({
+  id: '/wunschliste',
+  path: '/wunschliste',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bilanz': typeof BilanzRoute
+  '/finanzplan': typeof FinanzplanRoute
+  '/wunschliste': typeof WunschlisteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bilanz': typeof BilanzRoute
+  '/finanzplan': typeof FinanzplanRoute
+  '/wunschliste': typeof WunschlisteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bilanz': typeof BilanzRoute
+  '/finanzplan': typeof FinanzplanRoute
+  '/wunschliste': typeof WunschlisteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/bilanz' | '/finanzplan' | '/wunschliste'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/bilanz' | '/finanzplan' | '/wunschliste'
+  id: '__root__' | '/' | '/bilanz' | '/finanzplan' | '/wunschliste'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BilanzRoute: typeof BilanzRoute
+  FinanzplanRoute: typeof FinanzplanRoute
+  WunschlisteRoute: typeof WunschlisteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bilanz': {
+      id: '/bilanz'
+      path: '/bilanz'
+      fullPath: '/bilanz'
+      preLoaderRoute: typeof BilanzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finanzplan': {
+      id: '/finanzplan'
+      path: '/finanzplan'
+      fullPath: '/finanzplan'
+      preLoaderRoute: typeof FinanzplanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wunschliste': {
+      id: '/wunschliste'
+      path: '/wunschliste'
+      fullPath: '/wunschliste'
+      preLoaderRoute: typeof WunschlisteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BilanzRoute: BilanzRoute,
+  FinanzplanRoute: FinanzplanRoute,
+  WunschlisteRoute: WunschlisteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

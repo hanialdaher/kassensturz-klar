@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All finance data lives in the browser under one localStorage key, loaded and saved by `src/components/finance/store.tsx`; no backend. Why: the user wants the data to stay on the device.
+- The stored shape is the zod schema in `src/lib/finance.ts`; backup import validates against it, so change both together and bump `version` on a breaking change. Why: old backups must fail cleanly instead of corrupting data.
+- Sums and other money rules are pure functions in `src/lib/finance.ts`, tested in `src/test/finance.test.ts`; pages only call them. Why: one place for every calculation.
+- Each bottom tab is its own route file; list filters and sorting live in the URL search. Why: tabs stay linkable and survive a reload.
