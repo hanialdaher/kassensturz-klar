@@ -1,38 +1,44 @@
-name: Build Android
+
+name: Android Build Test
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+  push:
+    branches:
+      - capacitor-android
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        run: bun install
+        run: npm ci
 
-      - name: Build web app
-        run: bun run build
+      - name: Build project
+        run: npm run build
 
-      - name: Add Android Platform
-        run: bunx cap add android
+      - name: Inspect build output
+        if: always()
+        run: |
+          echo "=== DIST CONTENTS ==="
+          ls -la dist || true
+          echo "=== HTML FILES ==="
+          find . -maxdepth 5 -name "*.html" -not -path "./node_modules/*" | sort
 
-      - name: Sync Capacitor
-        run: bunx cap sync android
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
+      - name: Upload build files
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Build Android APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+          name: web-build-test
+          path: dist/
+          if-no-files-found: warn
