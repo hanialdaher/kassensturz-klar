@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { billSummary, newId, type Bill } from "@/lib/finance";
@@ -6,7 +6,11 @@ import { AmountField, DeleteButton, EmptyRow, Fab, StatCard, TextField } from "@
 import { Page } from "@/components/finance/shell";
 import { useFinance } from "@/components/finance/store";
 
+type BillSearch = { ansicht?: "erledigt" };
+
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): BillSearch =>
+    search["ansicht"] === "erledigt" ? { ansicht: "erledigt" } : {},
   head: () => ({
     meta: [
       { title: "Überblick – Finanzen" },
@@ -22,7 +26,12 @@ export const Route = createFileRoute("/")({
 
 function Ueberblick() {
   const { data, update, focusId, setFocusId } = useFinance();
+  const { ansicht } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const showDone = ansicht === "erledigt";
   const summary = billSummary(data.bills);
+  const doneCount = data.bills.filter((b) => b.done).length;
+  const shown = data.bills.filter((b) => b.done === showDone);
 
   const patch = (id: string, change: Partial<Bill>) =>
     update((d) => ({ ...d, bills: d.bills.map((b) => (b.id === id ? { ...b, ...change } : b)) }));
@@ -34,36 +43,66 @@ function Ueberblick() {
       ...d,
       bills: [...d.bills, { id, name: "", amount: 0, frequency: "Monatlich", type: "noetig", done: false }],
     }));
+    if (showDone) void navigate({ to: "/", search: {}, replace: true });
   };
+
+  const toggle = "flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold";
+  const on = "bg-secondary text-foreground";
+  const off = "text-muted-foreground";
 
   return (
     <Page title="Überblick">
-      <ul className="mt-5 rounded-xl bg-card px-2">
-        {data.bills.length === 0 && <EmptyRow>Noch keine Rechnungen. Tippe auf +.</EmptyRow>}
-        {data.bills.map((b) => (
+      <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-card p-1">
+        <Link to="/" search={{}} replace className={cn(toggle, showDone ? off : on)}>
+          Aktiv
+          <span className="font-mono text-xs font-normal text-muted-foreground">
+            {data.bills.length - doneCount}
+          </span>
+        </Link>
+        <Link to="/" search={{ ansicht: "erledigt" }} replace className={cn(toggle, showDone ? on : off)}>
+          Erledigte Raten
+          <span className="font-mono text-xs font-normal text-muted-foreground">{doneCount}</span>
+        </Link>
+      </div>
+
+      <ul className="mt-3 rounded-xl bg-card px-2">
+        {shown.length === 0 && (
+          <EmptyRow>
+            {showDone
+              ? "Noch keine erledigten Raten. Hake einen Eintrag unter „Aktiv“ ab."
+              : "Keine aktiven Einträge. Tippe auf + – z. B. Handy-Rate, SIM-Karte, Strom, Netflix."}
+          </EmptyRow>
+        )}
+        {shown.map((b) => (
           <li
             key={b.id}
             data-testid="bill-row"
             className={cn(
-              "grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-1 border-b border-border py-2 last:border-b-0",
-              b.done && "opacity-50",
+              "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-1 border-b border-border py-2 last:border-b-0",
+              b.done && "opacity-60",
             )}
           >
             <Checkbox
               checked={b.done}
               onCheckedChange={(v) => patch(b.id, { done: v === true })}
-              aria-label={`${b.name || "Eintrag"} bezahlt`}
+              aria-label={`${b.name || "Eintrag"} erledigt`}
               className="mx-1.5 size-6 rounded-full"
             />
             <div className="min-w-0">
-              <TextField
-                value={b.name}
-                onChange={(name) => patch(b.id, { name })}
-                placeholder="Bezeichnung"
-                label="Bezeichnung"
-                autoFocus={focusId === b.id}
-                className={cn("font-medium", b.done && "line-through")}
-              />
+              <div className="flex items-center">
+                <TextField
+                  value={b.name}
+                  onChange={(name) => patch(b.id, { name })}
+                  placeholder="Handy-Rate, SIM-Karte, Strom, Netflix"
+                  label="Bezeichnung"
+                  autoFocus={focusId === b.id}
+                  className={cn("font-medium placeholder:text-[13px] placeholder:font-normal", b.done && "line-through")}
+                />
+                <DeleteButton
+                  label={`${b.name || "Eintrag"} löschen`}
+                  onClick={() => update((d) => ({ ...d, bills: d.bills.filter((x) => x.id !== b.id) }))}
+                />
+              </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -81,29 +120,24 @@ function Ueberblick() {
                 <TextField
                   value={b.frequency}
                   onChange={(frequency) => patch(b.id, { frequency })}
-                  placeholder="Monatlich / bis …"
+                  placeholder="Monatlich"
                   label="Häufigkeit oder Enddatum"
-                  className={cn("py-0.5 text-muted-foreground", b.done && "line-through")}
+                  className={cn("py-0.5 text-sm text-muted-foreground", b.done && "line-through")}
+                />
+                <AmountField
+                  value={b.amount}
+                  onChange={(v) => patch(b.id, { amount: v ?? 0 })}
+                  label="Betrag in Euro"
+                  className={cn("mr-1 shrink-0", b.done && "line-through")}
                 />
               </div>
             </div>
-            <AmountField
-              value={b.amount}
-              onChange={(v) => patch(b.id, { amount: v ?? 0 })}
-              label="Betrag in Euro"
-              className={cn(b.done && "line-through")}
-            />
-            <DeleteButton
-              label={`${b.name || "Eintrag"} löschen`}
-              onClick={() => update((d) => ({ ...d, bills: d.bills.filter((x) => x.id !== b.id) }))}
-            />
           </li>
         ))}
       </ul>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <StatCard label="Summe" value={summary.total} />
-        <StatCard label="Noch offen" value={summary.open} />
+        <StatCard label="Summe" value={summary.total} className="col-span-2" />
         <StatCard label="Nötige" value={summary.needed} tone="warn" />
         <StatCard label="Unnötige" value={summary.unneeded} tone="danger" />
       </div>

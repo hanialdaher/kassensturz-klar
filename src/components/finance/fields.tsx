@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { formatEUR, formatNumber, parseAmount } from "@/lib/finance";
 
 const fieldBase =
-  "min-w-0 rounded-md bg-transparent px-1.5 py-1 text-base text-foreground outline-hidden transition-colors placeholder:text-muted-foreground/50 focus:bg-secondary";
+  "min-w-0 rounded-md bg-transparent px-1.5 py-1 text-base text-foreground outline-hidden transition-colors placeholder:text-ellipsis placeholder:text-muted-foreground/50 focus:bg-secondary";
 
 export function TextField({
   value,
@@ -165,10 +165,12 @@ export function StatCard({
   label,
   value,
   tone = "neutral",
+  className,
 }: {
   label: string;
   value: number;
   tone?: Tone;
+  className?: string;
 }) {
   const dot: Record<Tone, string> = {
     neutral: "bg-muted-foreground",
@@ -177,7 +179,7 @@ export function StatCard({
     warn: "bg-warn",
   };
   return (
-    <div className="rounded-xl bg-card p-3">
+    <div className={cn("rounded-xl bg-card p-3", className)}>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span className={cn("size-2 rounded-full", dot[tone])} />
         {label}

@@ -117,12 +117,13 @@ export function exampleData(): FinanceData {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const sum = (items: { amount: number }[]) => round2(items.reduce((s, i) => s + i.amount, 0));
 
+/** Only active (not yet completed) bills count towards the Überblick totals. */
 export function billSummary(bills: Bill[]) {
+  const active = bills.filter((b) => !b.done);
   return {
-    total: sum(bills),
-    needed: sum(bills.filter((b) => b.type === "noetig")),
-    unneeded: sum(bills.filter((b) => b.type === "unnoetig")),
-    open: sum(bills.filter((b) => !b.done)),
+    total: sum(active),
+    needed: sum(active.filter((b) => b.type === "noetig")),
+    unneeded: sum(active.filter((b) => b.type === "unnoetig")),
   };
 }
 

@@ -19,9 +19,14 @@ const bill = (amount: number, type: Bill["type"], done: boolean): Bill => ({
 });
 
 describe("finance rules", () => {
-  it("sums bills by type and leaves out paid ones from the open amount", () => {
-    const s = billSummary([bill(650, "noetig", false), bill(20, "noetig", true), bill(14, "unnoetig", false)]);
-    expect(s).toEqual({ total: 684, needed: 670, unneeded: 14, open: 664 });
+  it("counts only active bills in Summe, Nötige and Unnötige", () => {
+    const s = billSummary([
+      bill(650, "noetig", false),
+      bill(20, "noetig", true),
+      bill(14, "unnoetig", false),
+      bill(45, "unnoetig", true),
+    ]);
+    expect(s).toEqual({ total: 664, needed: 650, unneeded: 14 });
   });
 
   it("Eigenkapital is Vermögenswerte minus Verbindlichkeit, with groups summing their sub-items", () => {
