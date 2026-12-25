@@ -21,8 +21,15 @@ jobs:
       - name: Build web app
         run: bun run build
 
-      - name: Upload dist artifact
-        uses: actions/upload-artifact@v4
+      - name: Sync Capacitor
+        run: bunx cap sync android
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
         with:
-          name: web-dist
-          path: dist
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Android APK
+        working-directory: android
+        run: ./gradlew assembleDebug
